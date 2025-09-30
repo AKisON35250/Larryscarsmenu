@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autoübersicht - Larry's Cars</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .form-container {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px auto;
+      max-width: 600px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .form-container input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    .form-container button {
+      margin-top: 10px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      background: #ff4d4d;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .form-container button:hover {
+      background: #cc0000;
+    }
+    .car-list, .archive-list {
+      margin: 20px auto;
+      max-width: 800px;
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .car-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+    }
+    .car-item:last-child {
+      border-bottom: none;
+    }
+    .car-item button {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 6px;
+      background: #28a745;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .car-item button:hover {
+      background: #1e7e34;
+    }
+    h2 {
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo.png" alt="Larry's Cars Logo" class="logo">
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="autos.html">Autoübersicht</a></li>
+        <li><a href="auto_teile_rechner_v2/index.html">Rechner</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="form-container">
+      <h1>Fahrzeug hinzufügen</h1>
+      <input type="text" id="marke" placeholder="Marke">
+      <input type="text" id="modell" placeholder="Modell">
+      <input type="text" id="name" placeholder="Name">
+      <input type="number" id="einkauf" placeholder="Einkaufspreis (€)">
+      <input type="number" id="verkauf" placeholder="Verkaufspreis (€)">
+      <button onclick="addCar()">Fahrzeug speichern</button>
+    </section>
+
+    <section class="car-list">
+      <h2>Verfügbare Fahrzeuge</h2>
+      <div id="carList"></div>
+    </section>
+
+    <section class="archive-list">
+      <h2>Archiv (Verkaufte Fahrzeuge)</h2>
+      <div id="archiveList"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Larry's Cars - Alle Rechte vorbehalten.</p>
+  </footer>
+
+  <script>
+    let cars = JSON.parse(localStorage.getItem("cars")) || [];
+    let archive = JSON.parse(localStorage.getItem("archive")) || [];
+
+    function saveData() {
+      localStorage.setItem("cars", JSON.stringify(cars));
+      localStorage.setItem("archive", JSON.stringify(archive));
+    }
+
+    function renderCars() {
+      const carList = document.getElementById("carList");
+      carList.innerHTML = "";
+      cars.forEach((car, index) => {
+        carList.innerHTML += `
+          <div class="car-item">
+            <span>${car.marke} ${car.modell} (${car.name}) - EK: ${car.einkauf}€ | VK: ${car.verkauf}€</span>
+            <button onclick="sellCar(${index})">Verkauft</button>
+          </div>`;
+      });
+
+      const archiveList = document.getElementById("archiveList");
+      archiveList.innerHTML = "";
+      archive.forEach(car => {
+        archiveList.innerHTML += `
+          <div class="car-item">
+            <span>${car.marke} ${car.modell} (${car.name}) - Verkauft für ${car.verkauf}€</span>
+          </div>`;
+      });
+    }
+
+    function addCar() {
+      const marke = document.getElementById("marke").value;
+      const modell = document.getElementById("modell").value;
+      const name = document.getElementById("name").value;
+      const einkauf = document.getElementById("einkauf").value;
+      const verkauf = document.getElementById("verkauf").value;
+
+      if (!marke || !modell || !name || !einkauf || !verkauf) {
+        alert("Bitte alle Felder ausfüllen!");
+        return;
+      }
+
+      cars.push({ marke, modell, name, einkauf, verkauf });
+      saveData();
+      renderCars();
+
+      document.getElementById("marke").value = "";
+      document.getElementById("modell").value = "";
+      document.getElementById("name").value = "";
+      document.getElementById("einkauf").value = "";
+      document.getElementById("verkauf").value = "";
+    }
+
+    function sellCar(index) {
+      const soldCar = cars.splice(index, 1)[0];
+      archive.push(soldCar);
+      saveData();
+      renderCars();
+    }
+
+    renderCars();
+  </script>
+</body>
+</html>
